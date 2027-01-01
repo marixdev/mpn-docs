@@ -1,0 +1,51 @@
+name: Import remaining landing gallery screenshots
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-landing-screenshots.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: import-landing-screenshots
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check if remaining files already exist
+        id: check
+        run: |
+          python - <<'PY'
+          import json, pathlib, os
+          paths=json.load(open('landing-import-missing.json'))
+          needed=any(not (pathlib.Path('src/assets/screenshots')/p).is_file() for p in paths)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('needed='+str(needed).lower()+'\n')
+          PY
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.needed == 'true'
+        with:
+          repository: marixdev/mpn-web
+          ref: f597b7060e67d1f2f16871644e856d19468bd540
+          path: legacy-source
+          persist-credentials: false
+          sparse-checkout: src/assets/screenshots
+      - if: steps.check.outputs.needed == 'true'
+        run: |
+          python - <<'PY'
+          import json, pathlib, re, shutil
+          paths=json.load(open('landing-import-missing.json'))
+          assert len(paths)==28 and len(set(paths))==28
+          for p in paths:
+              assert re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+\.(png|webp|jpe?g)',p,re.I) and '..' not in p
+              dest=pathlib.Path('src/assets/screenshots')/p
+              if not dest.exists():
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(pathlib.Path('legacy-source')/dest,dest)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/assets/screenshots
+          git commit -m "Import 28 remaining landing gallery screenshots"
+          git push origin HEAD:main
