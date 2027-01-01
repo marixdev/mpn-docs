@@ -1,0 +1,40 @@
+name: Validate and build documentation
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', '.github/workflows/validate-docs.yml']
+  pull_request:
+    paths: ['src/**', '.github/workflows/validate-docs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/checkout@v4
+        with:
+          repository: marixdev/nodebb-theme-harbor
+          ref: e74540764000c5cf4c871ddb66acd3a4b189bd85
+          path: harbor-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: marixdev/mini-panel
+          path: panel-source
+          persist-credentials: false
+      - run: npm ci --ignore-scripts --prefix harbor-source/nodebb-plugin-mpn-docs
+      - run: npm test --prefix harbor-source/nodebb-plugin-mpn-docs
+      - run: node harbor-source/nodebb-plugin-mpn-docs/build-snapshot.mjs "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/panel-source" "$RUNNER_TEMP/mpn-docs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mpn-docs-snapshot
+          path: ${{ runner.temp }}/mpn-docs
+          if-no-files-found: error
+          retention-days: 7

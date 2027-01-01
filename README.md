@@ -8,4 +8,4 @@ Public source of truth for the Mini Panel user guides in 14 languages. The NodeB
 
 The initial import is pinned to mpn-web revision `f597b7060e67d1f2f16871644e856d19468bd540` and excludes the 14 landing pages, unused screenshots, site source, deployment configuration, and Git history. No access to mpn-web is needed to build docs after this import. Make future documentation edits here. The legacy website remains intact until migration is verified.
 
-The import workflow only initializes an empty docs tree, and refuses to overwrite existing content.
+The initial import is complete. The import workflow has been removed; `import-screenshots.json` records the original screenshot selection. Every documentation push or PR runs validation and generates a staging snapshot using the pinned NodeBB documentation builder and Mini Panel changelogs. This does not deploy production.
