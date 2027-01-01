@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: marixdev/nodebb-theme-harbor
-          ref: e74540764000c5cf4c871ddb66acd3a4b189bd85
+          ref: c406b77ef4225802ca5b6c230ff3086dcc53e993
           path: harbor-source
           persist-credentials: false
       - uses: actions/checkout@v4
